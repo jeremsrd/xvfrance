@@ -4,6 +4,13 @@
 
 ## Prochaine séance
 
+**À reprendre en premier (soutien Ko-fi, 26/10/2026)** : le bouton « Soutenir le projet » du pied de page est
+commité (9690f9b, adresse dans `config/services.kofi.url`) mais pas déployé. Reste à faire :
+1. relier Stripe sur ko-fi.com/xvfrance (cartes, Apple Pay, Google Pay) ;
+2. renommer la page Ko-fi, qui affiche « Support Jérémy Sarda » ;
+3. déployer avec `./deploy.sh`.
+L'affiliation est mise de côté tant que le trafic n'est pas mesuré (aucun outil d'audience sur le site).
+
 Fait les 17 et 18/10/2026 (tout est commité, déployé et poussé) :
 - **Fiches joueurs d'après equipe-france.fr** : lieux de naissance, décès, tailles, poids
   (`xv:fetch-equipe-france-players`, `xv:import-equipe-france-players`).
