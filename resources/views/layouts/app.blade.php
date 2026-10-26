@@ -134,6 +134,15 @@
                         Une erreur, une feuille de match à compléter, un document d'archive ?
                         Toute contribution est la bienvenue.
                     </p>
+                    @if($kofiUrl = config('services.kofi.url'))
+                        <p class="mt-5 text-sm leading-relaxed">
+                            Le site est gratuit et sans publicité. Si vous voulez soutenir le travail d'archive :
+                        </p>
+                        <a href="{{ $kofiUrl }}" target="_blank" rel="noopener"
+                           class="mt-3 inline-flex items-center gap-2 rounded-full bg-rouge-france px-4 py-2 text-sm font-semibold text-white transition hover:bg-white hover:text-rouge-france">
+                            <span aria-hidden="true">☕</span> Soutenir le projet
+                        </a>
+                    @endif
                 </div>
             </div>
             <div class="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-blue-300/70 sm:flex-row sm:items-center sm:justify-between">

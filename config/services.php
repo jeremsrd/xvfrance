@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Page de soutien (Ko-fi) : le bouton du pied de page reste masqué tant que l'adresse est vide
+    'kofi' => [
+        'url' => 'https://ko-fi.com/xvfrance',
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
