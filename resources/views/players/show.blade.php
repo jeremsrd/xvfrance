@@ -3,7 +3,12 @@
 @php
     $p = $player;
     $isFrench = $p->country?->code === 'FRA';
-    $nationalTeams = $p->nationalTeams();
+    // Joueur passé d'une sélection à une autre (règles d'éligibilité) : un bilan par maillot
+    $teams = $profile->teams();
+    $nationalTeams = $teams->pluck('country');
+    $multiTeam = $teams->count() > 1;
+    $teamName = fn ($c) => $c->code === 'FRA' ? 'le XV de France' : $c->withArticle();
+    $teamNames = $nationalTeams->map(fn ($c) => $c->code === 'FRA' ? 'XV de France' : $c->name)->join(' puis ');
     $totals = $profile->totals();
     $record = $profile->record();
     $first = $profile->firstAppearance();
@@ -20,11 +25,11 @@
     $focus = 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2';
 @endphp
 
-@section('title', $p->fullName() . ' — ' . ($isFrench ? 'XV de France' : ($p->country?->name ?? 'Joueur')) . ' : matches, essais, points')
+@section('title', $p->fullName() . ' — ' . ($multiTeam ? $teamNames : ($isFrench ? 'XV de France' : ($p->country?->name ?? 'Joueur'))) . ' : matches, essais, points')
 
 @section('meta_description', $p->fullName()
     . ($p->primary_position ? ', ' . mb_strtolower($p->primary_position->label()) : '')
-    . ($isFrench ? ' du XV de France' : ($p->country ? ' (' . $p->country->name . ')' : ''))
+    . ($multiTeam ? ' (' . $teamNames . ')' : ($isFrench ? ' du XV de France' : ($p->country ? ' (' . $p->country->name . ')' : '')))
     . ($first
         ? ' : ' . \App\Support\FrenchText::count($totals['matches'], $isFrench ? 'sélection' : 'match', $isFrench ? null : 'matches')
             . ($isFrench ? ' ' : ' contre la France ') . \App\Support\FrenchText::years($first['match']->match_date->year, $last['match']->match_date->year)
@@ -88,7 +93,7 @@
 
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-blue-200">
-                    @if($nationalTeams->count() > 1)
+                    @if($multiTeam)
                         {{-- Joueur passé d'une sélection à une autre : toutes, dans l'ordre --}}
                         <span>@foreach($nationalTeams as $team){{ $loop->first ? '' : ', puis ' }}<span aria-hidden="true">{{ $team->flag_emoji }}</span> {{ $team->code === 'FRA' ? 'XV de France' : $team->name }}@endforeach</span>
                     @elseif($p->country)
@@ -147,7 +152,11 @@
 
                 @if($first)
                     <p class="mt-4 max-w-2xl text-blue-100">
-                        @if($first === $last)
+                        @if($multiTeam)
+                            Recensé {{ $teams->map(fn ($t) => 'avec ' . $teamName($t['country']) . ' ' . ($t['count'] === 1
+                                ? 'le ' . \App\Support\FrenchDate::long($t['first']['match']->match_date)
+                                : 'du ' . \App\Support\FrenchDate::long($t['first']['match']->match_date) . ' au ' . \App\Support\FrenchDate::long($t['last']['match']->match_date)))->join(', puis ') }}.
+                        @elseif($first === $last)
                             Un match recensé avec {{ $teamLabel }},
                             le {{ \App\Support\FrenchDate::long($first['match']->match_date) }}.
                         @else
@@ -171,7 +180,9 @@
                 $totals['minutes'] !== null && $totals['minutesKnown'] * 2 >= $totals['matches'] ? ['value' => $fr($totals['minutes']), 'label' => 'Minutes', 'sub' => $totals['minutesKnown'] < $totals['matches'] ? 'sur ' . $totals['minutesKnown'] . ' match' . ($totals['minutesKnown'] > 1 ? 's' : '') : null] : null,
                 ($totals['yellow'] || $totals['red']) ? ['value' => $totals['yellow'] + $totals['red'], 'label' => 'Cartons', 'sub' => trim(($totals['yellow'] ? $totals['yellow'] . ' jaune' . ($totals['yellow'] > 1 ? 's' : '') : '') . ' ' . ($totals['red'] ? $totals['red'] . ' rouge' . ($totals['red'] > 1 ? 's' : '') : ''))] : null,
             ]);
-            $share = fn ($n) => $record->total ? round($n / $record->total * 100, 2) : 0;
+            $bilans = $multiTeam
+                ? $teams->map(fn ($t) => ['label' => $teamName($t['country']), 'record' => $t['record']])
+                : collect([['label' => $teamLabel, 'record' => $record]]);
         @endphp
         <section class="border-b border-filet bg-white">
             <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -183,20 +194,23 @@
                             @if($stat['sub'])<dd class="text-xs text-texte-2">{{ $stat['sub'] }}</dd>@endif
                         </div>
                     @endforeach
+                    @foreach($bilans as $bilan)
+                    @php $rec = $bilan['record']; $share = fn ($n) => $rec->total ? round($n / $rec->total * 100, 2) : 0; @endphp
                     <div class="col-span-2 sm:col-span-3 lg:col-span-6">
-                        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-texte-2">Bilan avec {{ $teamLabel }}</dt>
+                        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-texte-2">Bilan avec {{ $bilan['label'] }}</dt>
                         <dd class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
                             <span class="font-display text-2xl font-bold tabular-nums text-encre">
-                                <span class="text-gagne">{{ $record->wins }} V</span> · <span class="text-egal">{{ $record->draws }} N</span> · <span class="text-perdu">{{ $record->losses }} D</span>
+                                <span class="text-gagne">{{ $rec->wins }} V</span> · <span class="text-egal">{{ $rec->draws }} N</span> · <span class="text-perdu">{{ $rec->losses }} D</span>
                             </span>
-                            <span class="flex h-2 min-w-40 flex-1 overflow-hidden rounded-full bg-papier-2" role="img" aria-label="{{ $record->wins }} victoires, {{ $record->draws }} nuls, {{ $record->losses }} défaites">
-                                <span class="bg-gagne" style="width: {{ $share($record->wins) }}%"></span>
-                                <span class="bg-egal" style="width: {{ $share($record->draws) }}%"></span>
-                                <span class="bg-perdu" style="width: {{ $share($record->losses) }}%"></span>
+                            <span class="flex h-2 min-w-40 flex-1 overflow-hidden rounded-full bg-papier-2" role="img" aria-label="{{ $rec->wins }} victoires, {{ $rec->draws }} nuls, {{ $rec->losses }} défaites">
+                                <span class="bg-gagne" style="width: {{ $share($rec->wins) }}%"></span>
+                                <span class="bg-egal" style="width: {{ $share($rec->draws) }}%"></span>
+                                <span class="bg-perdu" style="width: {{ $share($rec->losses) }}%"></span>
                             </span>
-                            <span class="text-sm text-texte-2">{{ $record->winPctLabel(0) }} de victoires</span>
+                            <span class="text-sm text-texte-2">{{ $rec->winPctLabel(0) }} de victoires</span>
                         </dd>
                     </div>
+                    @endforeach
                 </dl>
                 <p class="mt-6 text-xs text-texte-2">
                     Statistiques établies sur les feuilles de match saisies dans nos archives. Elles ne couvrent pas encore toute la carrière du joueur.

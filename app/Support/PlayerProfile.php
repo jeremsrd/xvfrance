@@ -87,6 +87,36 @@ final class PlayerProfile
         return new RecordSummary($results['Victoire'] ?? 0, $results['Défaite'] ?? 0, $results['Nul'] ?? 0);
     }
 
+    /**
+     * Matches regroupés par sélection, dans l'ordre chronologique : un joueur peut avoir porté
+     * deux maillots nationaux (ex. Nathan Hughes : Angleterre puis Fidji).
+     *
+     * @return Collection<int, array{country: \App\Models\Country, count: int, first: array, last: array, record: RecordSummary}>
+     */
+    public function teams(): Collection
+    {
+        $france = null;
+
+        return $this->appearances
+            ->groupBy(fn ($a) => $a['forFrance'] ? 'FRA' : $a['match']->opponent_id)
+            ->map(function (Collection $group) use (&$france) {
+                $first = $group->last();
+                $results = $group->countBy('result');
+
+                return [
+                    'country' => $first['forFrance']
+                        ? ($france ??= \App\Models\Country::where('code', 'FRA')->first())
+                        : $first['match']->opponent,
+                    'count' => $group->count(),
+                    'first' => $first,
+                    'last' => $group->first(),
+                    'record' => new RecordSummary($results['Victoire'] ?? 0, $results['Défaite'] ?? 0, $results['Nul'] ?? 0),
+                ];
+            })
+            ->sortBy(fn ($t) => $t['first']['match']->match_date)
+            ->values();
+    }
+
     public function firstAppearance(): ?array
     {
         return $this->appearances->last();
