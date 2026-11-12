@@ -168,6 +168,30 @@ class Player extends Model
         return $query->where('country_id', $countryId);
     }
 
+    /**
+     * Sélections nationales du joueur, dans l'ordre chronologique, déduites de ses matches
+     * (un joueur peut changer de sélection, ex. Nathan Hughes : Angleterre puis Fidji).
+     *
+     * @return \Illuminate\Support\Collection<int, Country>
+     */
+    public function nationalTeams(): \Illuminate\Support\Collection
+    {
+        $franceId = Country::where('code', 'FRA')->value('id');
+
+        $ids = MatchLineup::query()
+            ->join('matches', 'matches.id', '=', 'match_lineups.match_id')
+            ->where('match_lineups.player_id', $this->id)
+            ->selectRaw("CASE WHEN match_lineups.team_side = 'france' THEN ? ELSE matches.opponent_id END AS team_id", [$franceId])
+            ->selectRaw('MIN(matches.match_date) AS first_date')
+            ->groupBy('team_id')
+            ->orderBy('first_date')
+            ->pluck('team_id');
+
+        $countries = Country::whereIn('id', $ids)->get()->keyBy('id');
+
+        return $ids->map(fn ($id) => $countries[$id] ?? null)->filter()->values();
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

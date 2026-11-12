@@ -49,7 +49,7 @@
       {"jersey": 17, "first_name": "Ben", "last_name": "Moon", "is_starter": false, "position": null, "is_captain": false},
       {"jersey": 18, "first_name": "Dan", "last_name": "Cole", "is_starter": false, "position": null, "is_captain": false},
       {"jersey": 19, "first_name": "Joe", "last_name": "Launchbury", "is_starter": false, "position": null, "is_captain": false},
-      {"jersey": 20, "first_name": "Nathan", "last_name": "Hughes", "is_starter": false, "position": null, "is_captain": false},
+      {"jersey": 20, "first_name": "Nathan", "last_name": "Hughes", "player_slug": "nathan-hughes-6487", "is_starter": false, "position": null, "is_captain": false},
       {"jersey": 21, "first_name": "Dan", "last_name": "Robson", "is_starter": false, "position": null, "is_captain": false},
       {"jersey": 22, "first_name": "George", "last_name": "Ford", "is_starter": false, "position": null, "is_captain": false},
       {"jersey": 23, "first_name": "Jack", "last_name": "Nowell", "is_starter": false, "position": null, "is_captain": false}

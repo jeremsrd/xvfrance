@@ -3,6 +3,7 @@
 @php
     $p = $player;
     $isFrench = $p->country?->code === 'FRA';
+    $nationalTeams = $p->nationalTeams();
     $totals = $profile->totals();
     $record = $profile->record();
     $first = $profile->firstAppearance();
@@ -87,7 +88,10 @@
 
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-blue-200">
-                    @if($p->country)
+                    @if($nationalTeams->count() > 1)
+                        {{-- Joueur passé d'une sélection à une autre : toutes, dans l'ordre --}}
+                        <span>@foreach($nationalTeams as $team){{ $loop->first ? '' : ', puis ' }}<span aria-hidden="true">{{ $team->flag_emoji }}</span> {{ $team->code === 'FRA' ? 'XV de France' : $team->name }}@endforeach</span>
+                    @elseif($p->country)
                         <span><span aria-hidden="true">{{ $p->country->flag_emoji }}</span> {{ $isFrench ? 'XV de France' : $p->country->name }}</span>
                     @endif
                     @if($p->primary_position)

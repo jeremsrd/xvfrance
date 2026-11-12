@@ -306,18 +306,26 @@ class MatchImportService
                     ? PlayerPosition::tryFrom($entry['position'])
                     : null;
 
-                $player = $this->playerResolver->resolve(
-                    $entry['last_name'],
-                    $entry['first_name'] ?? null,
-                    $playerCountry,
-                    $position,
-                    $match->match_date,
-                    isset($entry['cap_number']) ? (int) $entry['cap_number'] : null,
-                );
+                // player_slug : joueur déjà en base sous un autre maillot (changement de sélection)
+                $player = isset($entry['player_slug'])
+                    ? Player::where('slug', $entry['player_slug'])->first()
+                    : $this->playerResolver->resolve(
+                        $entry['last_name'],
+                        $entry['first_name'] ?? null,
+                        $playerCountry,
+                        $position,
+                        $match->match_date,
+                        isset($entry['cap_number']) ? (int) $entry['cap_number'] : null,
+                    );
 
                 if (!$player) {
+                    if (isset($entry['player_slug'])) {
+                        $this->warn("Joueur introuvable (player_slug) : {$entry['player_slug']}");
+                    }
                     continue;
                 }
+
+                $this->followLatestSelection($player, $playerCountry, $match);
 
                 MatchLineup::create([
                     'match_id' => $match->id,
@@ -339,6 +347,26 @@ class MatchImportService
 
             $sideLabel = $side === 'france' ? 'France' : $opponent->name;
             $this->info("{$starterCount} titulaires + {$subCount} remplaçants {$sideLabel} importés");
+        }
+    }
+
+    /**
+     * Un joueur peut changer de sélection (règles d'éligibilité de World Rugby) :
+     * sa nationalité sportive (players.country_id) suit son match le plus récent.
+     */
+    private function followLatestSelection(Player $player, Country $team, RugbyMatch $match): void
+    {
+        if ($player->country_id === $team->id) {
+            return;
+        }
+
+        $playedLater = MatchLineup::where('player_id', $player->id)
+            ->whereHas('match', fn ($q) => $q->where('match_date', '>', $match->match_date))
+            ->exists();
+
+        if (!$playedLater) {
+            $player->update(['country_id' => $team->id]);
+            $this->info("Nationalité sportive de {$player->fullName()} : désormais {$team->code}");
         }
     }
 

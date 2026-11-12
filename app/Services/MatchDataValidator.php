@@ -211,6 +211,10 @@ class MatchDataValidator
                 if (isset($entry['cap_number']) && (!is_int($entry['cap_number']) || $entry['cap_number'] < 1)) {
                     $this->errors[] = "{$prefix}.cap_number invalide";
                 }
+                if (array_key_exists('player_slug', $entry)
+                    && (!is_string($entry['player_slug']) || !Player::where('slug', $entry['player_slug'])->exists())) {
+                    $this->errors[] = "{$prefix}.player_slug inconnu en base : " . json_encode($entry['player_slug']);
+                }
                 if (!isset($entry['is_starter']) || !is_bool($entry['is_starter'])) {
                     $this->errors[] = "{$prefix}.is_starter requis (boolean)";
                 }
@@ -431,7 +435,7 @@ class MatchDataValidator
 
             foreach ($data['lineups'][$side] ?? [] as $entry) {
                 $first = $entry['first_name'] ?? '';
-                if (isset($exact[mb_strtolower($first . '|' . $entry['last_name'])])) {
+                if (isset($entry['player_slug']) || isset($exact[mb_strtolower($first . '|' . $entry['last_name'])])) {
                     continue;
                 }
 
@@ -439,6 +443,15 @@ class MatchDataValidator
                 $near = $known->filter(fn ($p) => levenshtein($this->nameKey('', $p->last_name), $wanted) <= 1);
                 foreach ($near as $p) {
                     $this->warnings[] = "{$side} : {$first} {$entry['last_name']} sera créé, mais {$p->first_name} {$p->last_name} existe déjà";
+                }
+
+                // Même nom sous un autre maillot : peut-être un joueur qui a changé de sélection
+                $elsewhere = Player::with('country')->where('country_id', '!=', $countryId)
+                    ->whereRaw('LOWER(first_name) = ? AND LOWER(last_name) = ?', [mb_strtolower(trim($first)), mb_strtolower(trim($entry['last_name']))])
+                    ->get();
+                foreach ($elsewhere as $p) {
+                    $this->warnings[] = "{$side} : {$first} {$entry['last_name']} sera créé, mais existe déjà pour {$p->country?->code} : "
+                        . "s'il s'agit du même joueur (changement de sélection), ajouter \"player_slug\": \"{$p->slug}\"";
                 }
             }
         }

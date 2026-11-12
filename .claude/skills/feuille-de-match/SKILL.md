@@ -98,6 +98,8 @@ php artisan xv:validate-match-data <fichier.json>
 
 Exiger **0 erreur**. Lire chaque avertissement : un « nom proche d'un joueur existant » est presque
 toujours une faute d'orthographe à corriger dans le JSON (pas un nouveau joueur).
+Un « existe déjà pour <PAYS> » signale un joueur qui a peut-être changé de sélection : si c'est le même,
+ajouter `"player_slug"` dans cette feuille **et** dans ses anciennes (voir `docs/specs/import-match-data.md`).
 
 ## 6. Import local et contrôle
 

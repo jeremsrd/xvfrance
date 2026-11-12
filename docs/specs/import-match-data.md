@@ -164,6 +164,12 @@ Tous les champs dans `lineups`, `events` et `substitutions` peuvent être absent
   sélection (voir `docs/sources.md`, finalesrugby.fr)
 - `cap_number` (optionnel, joueurs français) : numéro d'international ; il identifie le joueur avant son nom et
   départage les homonymes de la même époque (André Abadie n° 545 et n° 552)
+- `player_slug` (optionnel) : désigne directement un joueur déjà en base. Sert aux joueurs qui ont changé de
+  sélection (règles d'éligibilité de World Rugby, ex. Nathan Hughes : Angleterre 2017-2019 puis Fidji 2026),
+  qui gardent une seule fiche. Sa nationalité sportive (`players.country_id`) suit son match le plus récent ;
+  la fiche joueur liste ses sélections d'après ses matches. À mettre dans **toutes** ses feuilles, sinon la
+  réimport d'une feuille de l'ancien maillot recréerait un doublon. Le validateur signale un joueur à créer
+  dont le nom existe déjà sous un autre maillot.
 - les joueurs des points et des remplacements sont d'abord cherchés dans la composition du match
 - `is_tactical` est optionnel (défaut: `true`)
 
