@@ -400,7 +400,8 @@ class MatchDataValidator
                 if ($byName[$on]['is_starter'] && !in_array($on, $onField, true) && $byName[$on]['jersey'] <= 15) {
                     $this->warnings[] = "{$label} : l'entrant est un titulaire qui revient";
                 } elseif (!$byName[$on]['is_starter'] && $byName[$on]['jersey'] < 16) {
-                    $this->errors[] = "{$label} : l'entrant n'est pas un remplaçant";
+                    // Possible (bluff sur les numéros, forfait de dernière minute) : à vérifier
+                    $this->warnings[] = "{$label} : l'entrant est un remplaçant avec un numéro de titulaire";
                 }
                 if (($byName[$on]['played'] ?? true) === false || ($byName[$off]['played'] ?? true) === false) {
                     $this->errors[] = "{$label} : joueur marqué comme resté sur le banc (played: false)";

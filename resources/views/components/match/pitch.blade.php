@@ -11,6 +11,25 @@
         11 => [13, 81], 14 => [87, 81],
         15 => [50, 91],
     ];
+
+    // Titulaire avec un numéro de remplaçant (bluff, forfait de dernière minute) :
+    // placé à la première place libre de son poste
+    $byPosition = [
+        'pilier_gauche' => [1], 'talonneur' => [2], 'pilier_droit' => [3],
+        'deuxieme_ligne' => [4, 5], 'troisieme_ligne_aile' => [6, 7], 'numero_huit' => [8],
+        'demi_de_melee' => [9], 'demi_ouverture' => [10], 'centre' => [12, 13],
+        'ailier' => [11, 14], 'arriere' => [15],
+    ];
+    $taken = collect($starters)->pluck('jersey')->filter(fn ($j) => isset($spots[$j]))->all();
+    $starters = collect($starters)->map(function ($row) use ($spots, $byPosition, &$taken) {
+        $row['spot'] = isset($spots[$row['jersey']]) ? $row['jersey'] : null;
+        if ($row['spot'] === null && $row['position']) {
+            $row['spot'] = collect($byPosition[$row['position']->value] ?? [])->first(fn ($s) => !in_array($s, $taken, true));
+            $taken[] = $row['spot'];
+        }
+
+        return $row;
+    })->all();
 @endphp
 
 <div class="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-2xl bg-encre ring-1 ring-encre/10 sm:aspect-[5/6]">
@@ -33,8 +52,8 @@
     </svg>
 
     @foreach($starters as $row)
-        @continue(!isset($spots[$row['jersey']]))
-        @php [$x, $y] = $spots[$row['jersey']]; @endphp
+        @continue(!isset($spots[$row['spot']]))
+        @php [$x, $y] = $spots[$row['spot']]; @endphp
         <a href="{{ route('players.show', $row['player']) }}"
            class="group absolute flex w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center focus-visible:outline-hidden"
            style="left: {{ $x }}%; top: {{ $y }}%">
