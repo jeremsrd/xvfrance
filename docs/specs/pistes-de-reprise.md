@@ -4,6 +4,19 @@
 
 ## Prochaine séance
 
+**France-Afrique du Sud (13/11/2026, 21-19)** : feuille importée et déployée (88f63b8). Points à revoir :
+- `./deploy.sh` signale « 7 match(es) en base absent(s) du relevé » (phases / journées / stades) : voir lesquels
+  et pourquoi ;
+- minutes des cartons (de Jager 12', Lucu 39', Wiese rouge 44', Montagne 69') et des remplacements sud-africains
+  (35', 50', 57', 67') prises chez Sport News Africa, peu fiable (recoupées seulement en gros par RugbyPass) ;
+  seul Grandidier-Nkanang 49' vient de RugbyPass. À confirmer quand l'encadré Wikipédia aura les cartons ;
+- Hanekom entré après le rouge de 20 min de Wiese : saisi Wiese → Hanekom sans minute ;
+- numéros 17 à 23 du banc français déduits de l'ordre de la liste FFR (numéros non affichés) ;
+- affluence inconnue.
+Numérotation atypique gardée telle que portée (Mauvaka titulaire en 16, Lamothe n°2 sur le banc ; bluff
+sud-africain : titulaires en 16-17-18, Nche/Marx/Louw en 1-2-3). Le terrain place ces titulaires par poste et
+le validateur ne fait plus qu'avertir (745cfc1).
+
 **À reprendre en premier (soutien Ko-fi, 26/10/2026)** : le bouton « Soutenir le projet » du pied de page est
 commité (9690f9b, adresse dans `config/services.kofi.url`) mais pas déployé. Reste à faire :
 1. relier Stripe sur ko-fi.com/xvfrance (cartes, Apple Pay, Google Pay) ;
@@ -140,7 +153,7 @@ de 1927), Le Monde ou L'Équipe de décembre 1963.
 
 ### 2. Matches à venir de novembre 2026
 
-07/11 Fidji, 13/11 Afrique du Sud, 21/11 Argentine, puis les finales du Championnat des Nations (27-29/11).
+07/11 Fidji (fait), 13/11 Afrique du Sud (fait), 21/11 Argentine, puis les finales du Championnat des Nations (27-29/11).
 **Méthode** : `/feuille-de-match <date> <code>` après chaque match, commit, `./deploy.sh`.
 
 ### 3. Numéros d'international après 2016
