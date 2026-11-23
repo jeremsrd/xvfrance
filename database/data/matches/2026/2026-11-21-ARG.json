@@ -41,7 +41,7 @@
       {"jersey": 1, "first_name": "Boris", "last_name": "Wenger", "is_starter": true, "position": "pilier_gauche", "is_captain": false},
       {"jersey": 2, "first_name": "Julián", "last_name": "Montoya", "is_starter": true, "position": "talonneur", "is_captain": true},
       {"jersey": 3, "first_name": "Francisco", "last_name": "Moreno", "is_starter": true, "position": "pilier_droit", "is_captain": false},
-      {"jersey": 4, "first_name": "Guido", "last_name": "Petti", "is_starter": true, "position": "deuxieme_ligne", "is_captain": false},
+      {"jersey": 4, "first_name": "Guido", "last_name": "Petti Pagadizábal", "is_starter": true, "position": "deuxieme_ligne", "is_captain": false},
       {"jersey": 5, "first_name": "Tomás", "last_name": "Lavanini", "is_starter": true, "position": "deuxieme_ligne", "is_captain": false},
       {"jersey": 6, "first_name": "Juan Martín", "last_name": "González", "is_starter": true, "position": "troisieme_ligne_aile", "is_captain": false},
       {"jersey": 7, "first_name": "Juan Martín", "last_name": "Scelzo", "is_starter": true, "position": "troisieme_ligne_aile", "is_captain": false},
@@ -92,7 +92,7 @@
     {"team_side": "france", "player_off_last_name": "Falatea", "player_off_first_name": "Sipili", "player_on_last_name": "Montagne", "player_on_first_name": "Régis", "minute": 45, "is_tactical": true},
     {"team_side": "france", "player_off_last_name": "Gros", "player_off_first_name": "Jean-Baptiste", "player_on_last_name": "Poirot", "player_on_first_name": "Jefferson", "minute": 45, "is_tactical": true},
     {"team_side": "adversaire", "player_off_last_name": "Benítez Cruz", "player_off_first_name": "Simón", "player_on_last_name": "Moyano", "player_on_first_name": "Agustín", "minute": 46, "is_tactical": true},
-    {"team_side": "adversaire", "player_off_last_name": "Petti", "player_off_first_name": "Guido", "player_on_last_name": "Elías", "player_on_first_name": "Efraín", "minute": 52, "is_tactical": true},
+    {"team_side": "adversaire", "player_off_last_name": "Petti Pagadizábal", "player_off_first_name": "Guido", "player_on_last_name": "Elías", "player_on_first_name": "Efraín", "minute": 52, "is_tactical": true},
     {"team_side": "adversaire", "player_off_last_name": "Moreno", "player_off_first_name": "Francisco", "player_on_last_name": "Sclavi", "player_on_first_name": "Joel", "minute": 52, "is_tactical": true},
     {"team_side": "france", "player_off_last_name": "Guillard", "player_off_first_name": "Mickaël", "player_on_last_name": "Duguid", "player_on_first_name": "Tyler", "minute": 56, "is_tactical": true},
     {"team_side": "france", "player_off_last_name": "Ollivon", "player_off_first_name": "Charles", "player_on_last_name": "Woki", "player_on_first_name": "Cameron", "minute": 56, "is_tactical": true},
@@ -106,7 +106,7 @@
     {"team_side": "france", "player_off_last_name": "Mauvaka", "player_off_first_name": "Peato", "player_on_last_name": "Lamothe", "player_on_first_name": "Maxime", "minute": 76, "is_tactical": true},
     {"team_side": "adversaire", "player_off_last_name": "Montoya", "player_off_first_name": "Julián", "player_on_last_name": "Bosch", "player_on_first_name": "Facundo", "minute": 77, "is_tactical": true},
     {"team_side": "adversaire", "player_off_last_name": "Matera", "player_off_first_name": "Pablo", "player_on_last_name": "Isa", "player_on_first_name": "Facundo", "minute": 77, "is_tactical": true},
-    {"team_side": "adversaire", "player_off_last_name": "Sclavi", "player_off_first_name": "Joel", "player_on_last_name": "Petti", "player_on_first_name": "Guido", "minute": 77, "is_tactical": true},
+    {"team_side": "adversaire", "player_off_last_name": "Sclavi", "player_off_first_name": "Joel", "player_on_last_name": "Petti Pagadizábal", "player_on_first_name": "Guido", "minute": 77, "is_tactical": true},
     {"team_side": "france", "player_off_last_name": "Gros", "player_off_first_name": "Jean-Baptiste", "player_on_last_name": "Poirot", "player_on_first_name": "Jefferson", "minute": 79, "is_tactical": true}
   ]
 }
