@@ -1,8 +1,24 @@
 # État du site et pistes de reprise
 
-État au 18/10/2026.
+État au 23/11/2026.
 
 ## Prochaine séance
+
+**Finale du Championnat des Nations : France-Afrique du Sud le 29/11/2026 à Twickenham** (16:40 heure de Londres,
+d'après l'encadré de la page Wikipédia « 2026 Nations Championship »). Une fois jouée : `/feuille-de-match 2026-11-29 RSA`
+(match absent de la base : `venue` Twickenham, `competition` Championnat des Nations, `stage` `finale`).
+
+**France-Argentine (21/11/2026, 45-17)** : feuille importée, déployée et poussée (0d44702). Tout vient de l'encadré
+et des compositions de la page Wikipédia « 2026 Nations Championship Northern Hemisphere Series » (minutes des
+remplacements comprises, retours sur le terrain de Mauvaka/Lamothe, Gros/Poirot, Moreno, Isa, Petti) ; banc
+français recoupé avec Planet Rugby. Vivas rouge 59', Montoya jaune 67'. 9 Argentins créés.
+Guido Petti avait deux fiches : fusionnées dans « Guido Petti Pagadizábal » (migration 2026_11_23_100000, 9ce6d27),
+redirection 301 de `/joueurs/guido-petti-131` dans `routes/web.php` (f8b7577). Les 11 commits en retard sont poussés.
+À voir :
+- `./deploy.sh` signale maintenant « 8 match(es) en base absent(s) du relevé » (7 avant l'Argentine) : sans doute
+  les matches 2026 absents de `equipe_france_matches.csv`, à vérifier ;
+- l'encadré Wikipédia de France-Afrique du Sud donne maintenant l'affluence (80 000) : à ajouter à
+  `2026-11-13-RSA.json` ; toujours pas de cartons dans l'encadré.
 
 **France-Afrique du Sud (13/11/2026, 21-19)** : feuille importée et déployée (88f63b8). Points à revoir :
 - `./deploy.sh` signale « 7 match(es) en base absent(s) du relevé » (phases / journées / stades) : voir lesquels
