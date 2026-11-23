@@ -19,6 +19,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/matches', MatchList::class)->name('matches.index');
 Route::get('/matches/{rugbyMatch:slug}', [MatchController::class, 'show'])->name('matches.show');
 Route::get('/joueurs', PlayerList::class)->name('players.index');
+// Anciennes adresses de fiches fusionnées (doublons)
+Route::permanentRedirect('/joueurs/guido-petti-131', '/joueurs/guido-petti-pagadizabal-6339');
 Route::get('/joueurs/{player:slug}', [PlayerController::class, 'show'])->name('players.show');
 Route::get('/clubs', [ClubController::class, 'index'])->name('clubs.index');
 Route::get('/clubs/{club:slug}', [ClubController::class, 'show'])->name('clubs.show');
