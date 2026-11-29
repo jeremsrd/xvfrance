@@ -4,9 +4,16 @@
 
 ## Prochaine séance
 
-**Finale du Championnat des Nations : France-Afrique du Sud le 29/11/2026 à Twickenham** (16:40 heure de Londres,
-d'après l'encadré de la page Wikipédia « 2026 Nations Championship »). Une fois jouée : `/feuille-de-match 2026-11-29 RSA`
-(match absent de la base : `venue` Twickenham, `competition` Championnat des Nations, `stage` `finale`).
+**Finale du Championnat des Nations, France-Afrique du Sud 40-34 (29/11/2026, Twickenham)** : feuille importée
+(`2026-11-29-RSA.json`). Tout vient de la page Wikipédia « 2026 Nations Championship Finals » (compositions, minutes
+des remplacements, cartons, arbitre Karl Dickson) ; points par `apply_wiki.py` sur « 2026 Nations Championship ».
+Moerat, Moodie et Tshituka (débutant) créés. Points à revoir :
+- **80+1'** : Cros et Verhaeghe sortent, Lamothe revient (mêlées simulées après le jaune de Poirot et la blessure de
+  Gros, France à 13) ; impossible de savoir qui Lamothe remplace : **non saisi** ;
+- rouge d'Arendse (27') : saisi Arendse → Moodie à 46' (rouge de 20 minutes, Moodie seul entrant sans sortant) ;
+- Guillard sorti 46-58 saisi en remplacement temporaire ;
+- affluence de l'encadré (64 017) cumulée avec Écosse-Argentine : non saisie ;
+- pas encore de résumé vidéo officiel (France Rugby) : à ajouter.
 
 **France-Argentine (21/11/2026, 45-17)** : feuille importée, déployée et poussée (0d44702). Tout vient de l'encadré
 et des compositions de la page Wikipédia « 2026 Nations Championship Northern Hemisphere Series » (minutes des
