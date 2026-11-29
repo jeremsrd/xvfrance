@@ -26,6 +26,11 @@ class Player extends Model
 
     protected static function booted(): void
     {
+        // Clé de la recherche unique : « Raphaël Ibañez » → « raphael ibanez »
+        static::saving(function (Player $player) {
+            $player->search_key = self::makeSearchKey($player->first_name, $player->last_name, $player->nickname);
+        });
+
         // Le slug utilise l'id en suffixe : il ne peut être calculé qu'après l'insertion
         static::created(function (Player $player) {
             if (empty($player->slug)) {
@@ -33,6 +38,12 @@ class Player extends Model
                 $player->saveQuietly();
             }
         });
+    }
+
+    /** Prénom, nom et surnom sans accents, casse ni tirets, tronqués à la taille de la colonne */
+    public static function makeSearchKey(?string $firstName, ?string $lastName, ?string $nickname = null): string
+    {
+        return mb_substr(Venue::normalizeName(trim("{$firstName} {$lastName} {$nickname}")), 0, 200);
     }
 
     public function generateSlug(): string
