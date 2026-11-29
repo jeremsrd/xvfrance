@@ -30,7 +30,8 @@ return [
 
     // Page de soutien (Ko-fi) : le bouton du pied de page reste masqué tant que l'adresse est vide
     'kofi' => [
-        'url' => 'https://ko-fi.com/xvfrance',
+        // Remettre KOFI_URL=https://ko-fi.com/xvfrance dans le .env du serveur une fois Stripe relié
+        'url' => env('KOFI_URL'),
     ],
 
     'slack' => [
