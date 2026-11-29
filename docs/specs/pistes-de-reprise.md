@@ -14,11 +14,12 @@ remplacements comprises, retours sur le terrain de Mauvaka/Lamothe, Gros/Poirot,
 français recoupé avec Planet Rugby. Vivas rouge 59', Montoya jaune 67'. 9 Argentins créés.
 Guido Petti avait deux fiches : fusionnées dans « Guido Petti Pagadizábal » (migration 2026_11_23_100000, 9ce6d27),
 redirection 301 de `/joueurs/guido-petti-131` dans `routes/web.php` (f8b7577). Les 11 commits en retard sont poussés.
-À voir :
-- `./deploy.sh` signale maintenant « 8 match(es) en base absent(s) du relevé » (7 avant l'Argentine) : sans doute
-  les matches 2026 absents de `equipe_france_matches.csv`, à vérifier ;
-- l'encadré Wikipédia de France-Afrique du Sud donne maintenant l'affluence (80 000) : à ajouter à
-  `2026-11-13-RSA.json` ; toujours pas de cartons dans l'encadré.
+Fait le 29/11 (commité, pas encore déployé : à déployer avec la finale) :
+- relevé equipe-france.fr rafraîchi (cache `years/2026.html` vidé, `xv:fetch-equipe-france --venues`) : +3 matches
+  de novembre, numéros de journée 4, 5, 6. Restent « 5 match(es) en base absent(s) du relevé », normaux : Angleterre
+  1907, Allemagne 1932-1934, Armée britannique 1940, absents d'equipe-france.fr. Après la finale, revider le cache
+  2026 et relancer pour l'ajouter ;
+- affluence de France-Afrique du Sud (80 000, encadré Wikipédia) ajoutée ; toujours pas de cartons dans l'encadré.
 
 **France-Afrique du Sud (13/11/2026, 21-19)** : feuille importée et déployée (88f63b8). Points à revoir :
 - `./deploy.sh` signale « 7 match(es) en base absent(s) du relevé » (phases / journées / stades) : voir lesquels
@@ -231,6 +232,5 @@ Mêmes règles : photos d'avant 1930 seulement, pas de photos de presse récente
 
 ### 8. Technique
 
-- **PHP 8.2** n'a plus de correctifs de sécurité après le 31/12/2026 : passer le compte O2switch en 8.3+ (en
-  vérifiant les ~40 autres sites), puis revenir à Laravel 13 (voir `CLAUDE.md`).
+- **PHP** : fait (compte O2switch en PHP 8.4, Laravel 13, voir `CLAUDE.md`).
 - **Design** : refonte « Almanach du XV » faite et validée (octobre 2026) ; plus de session design globale prévue.
