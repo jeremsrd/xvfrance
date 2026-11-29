@@ -67,6 +67,7 @@ Toutes les commandes du projet sont préfixées `xv:` (`php artisan list xv`).
 | `xv:apply-name-corrections` | Renomme les joueurs français d'après les écarts de nom vérifiés (`noms_ecarts.csv`, par numéro d'international) |
 | `xv:import-player-photos` | Associe les portraits d'avant 1930 (`public/images/joueurs`, `player_photos.csv`) aux fiches |
 | `xv:compute-primary-positions` | Déduit le poste principal de chaque joueur du poste le plus joué dans ses compositions |
+| `xv:fetch-press-news` | Titres de presse sur le XV de France (flux RSS de `config/news.php`, filtrés par mots-clés) pour les actus de l'accueil ; garde 90 jours. Planifiée toutes les trois heures (voir « Tâche planifiée ») |
 
 Les feuilles historiques (1906 → 2023) sont générées par `python3 scripts/equipe_france/feuilles.py` à partir des
 pages equipe-france.fr en cache (voir `docs/specs/feuilles-historiques-equipe-france.md`). Après avoir validé des
@@ -122,6 +123,22 @@ Si une étape échoue côté serveur, le site reste en maintenance : corriger, p
 Premier déploiement : créer le `.env` de production sur le serveur (`APP_ENV=production`,
 `APP_DEBUG=false`, accès MySQL, `APP_KEY` via `php artisan key:generate`) et faire pointer la
 racine web du domaine sur le dossier `public/` de l'application.
+
+## Tâche planifiée
+
+Le planificateur de Laravel (`routes/console.php`) lance `xv:fetch-press-news` toutes les trois heures
+(actus de la presse de l'accueil, flux listés dans `config/news.php`). Il ne tourne que si le serveur
+appelle `schedule:run` chaque minute : tâche à créer une fois dans le cPanel d'O2switch, rubrique
+**Tâches Cron**, réglage « Une fois par minute » (`* * * * *`), commande :
+
+```bash
+cd ~/xvfrance && php artisan schedule:run >> /dev/null 2>&1
+```
+
+`~/xvfrance` correspond au `DEPLOY_PATH` de `.deploy.env` (`/home/identifiant/xvfrance`) et `php` à son
+`DEPLOY_PHP` (le PHP par défaut du compte, celui qu'utilise `./deploy.sh`) : les adapter s'ils diffèrent.
+Vérification en SSH : `php artisan schedule:list` (prochaine exécution). Lancement à la main :
+`php artisan xv:fetch-press-news`.
 
 ## Documentation
 
