@@ -53,6 +53,8 @@
     'description' => $resultLabel . ' ' . $m->france_score . '-' . $m->opponent_score . ' le ' . \App\Support\FrenchDate::long($m->match_date),
     'url' => route('matches.show', $m),
     'startDate' => $m->match_date->format('Y-m-d'),
+    'endDate' => $m->match_date->format('Y-m-d'),
+    'eventStatus' => 'https://schema.org/EventScheduled',
     'sport' => 'Rugby à XV',
     'location' => $m->venue ? [
         '@type' => 'Place',
@@ -61,7 +63,11 @@
     ] : null,
     'homeTeam' => ['@type' => 'SportsTeam', 'name' => $home['name']],
     'awayTeam' => ['@type' => 'SportsTeam', 'name' => $away['name']],
-    'superEvent' => $m->edition ? ['@type' => 'SportsEvent', 'name' => $competition->name . ' ' . $m->edition->year, 'url' => route('editions.show', $m->edition)] : null,
+    'performer' => [
+        ['@type' => 'SportsTeam', 'name' => $home['name']],
+        ['@type' => 'SportsTeam', 'name' => $away['name']],
+    ],
+    // Pas de superEvent : Google le lit comme un événement à part entière et exige alors date et lieu de la compétition
 ]) !!}
 @endpush
 
