@@ -1,11 +1,36 @@
 # État du site et pistes de reprise
 
-État au 23/11/2026.
+État au 30/11/2026.
 
 ## Prochaine séance
 
-**Finale du Championnat des Nations, France-Afrique du Sud 40-34 (29/11/2026, Twickenham)** : feuille importée
-(`2026-11-29-RSA.json`). Tout vient de la page Wikipédia « 2026 Nations Championship Finals » (compositions, minutes
+**À faire par l'utilisateur** :
+1. **Tâche cron O2switch** (cPanel → Tâches cron) : chaque minute, `cd ~/xvfrance && php artisan schedule:run >> /dev/null 2>&1`
+   (chemin et binaire PHP à adapter, README « Tâche planifiée »). Sans elle, les actus presse ne se mettent à jour
+   qu'à chaque `./deploy.sh`.
+2. **Ko-fi** : relier Stripe sur ko-fi.com/xvfrance et renommer la page (« Support Jérémy Sarda ») ; le bouton est
+   masqué depuis le 29/11 (68d147e) : le remettre avec `KOFI_URL=https://ko-fi.com/xvfrance` dans le `.env` du serveur.
+
+**À faire en séance, dans l'ordre proposé** :
+1. **Résumé vidéo de la finale** (`video_url` de `2026-11-29-RSA.json`) dès que France Rugby le publie
+   (le 29/11 au soir, seuls le match entier de World Rugby et des vidéos non officielles existaient).
+2. **`prochains_matches.csv`** : vide depuis la finale ; y mettre le Tournoi 2027 dès que le calendrier est connu
+   (date, heure de Paris, code, compétition, stade, stage). Sans match à venir, l'accueil montre le dernier match.
+3. **Vérifier l'accueil en production** après quelques jours : actus presse qui tournent (cron), records en approche,
+   page `/actus`. Le filtre presse écarte volontairement les Bleues et le rugby à 7 (`config/news.php`, `excluded`) :
+   à rediscuter si l'utilisateur veut les garder.
+4. **Chantier 2 : portraits des internationaux depuis Wikimedia Commons** (recherche automatique par l'API
+   `prop=pageimages&pilicense=free` de Wikipédia fr, licence et crédit comme `venue_photos.csv`). Les vignettes Panini
+   1971-1972 marquées « domaine public » sur Commons sont acceptées par l'utilisateur (7 des 15 Français du
+   29/11/1970 en ont une). Elles alimenteront les portraits de « Ce jour-là » et les fiches joueurs.
+5. **Chantier 3 : pages d'époque** (`/epoques/{slug}`) avec le récit en défilement ; les cinq époques et accroches
+   sont dans `App\Support\Eras` ; leurs panneaux mènent pour l'instant à `/matches?de=…&a=…`.
+6. Plus tard, mis de côté sans être écartés : défi du jour, carte du monde des adversaires, XV de légende, mur des
+   internationaux (pour une autre page) ; 25 stades sans photo (Commons, comme les 90 autres) ; Armée britannique
+   1940 (Gallica) et les autres pistes ci-dessous.
+
+**Finale du Championnat des Nations, France-Afrique du Sud 40-34 (29/11/2026, Twickenham)** : feuille importée,
+déployée et poussée (4193cbb, avec la nouvelle page d'accueil, merge 81b54e7), relevé equipe-france.fr compris. Tout vient de la page Wikipédia « 2026 Nations Championship Finals » (compositions, minutes
 des remplacements, cartons, arbitre Karl Dickson) ; points par `apply_wiki.py` sur « 2026 Nations Championship ».
 Moerat, Moodie et Tshituka (débutant) créés. Points à revoir :
 - **80+1'** : Cros et Verhaeghe sortent, Lamothe revient (mêlées simulées après le jaune de Poirot et la blessure de
@@ -21,16 +46,13 @@ remplacements comprises, retours sur le terrain de Mauvaka/Lamothe, Gros/Poirot,
 français recoupé avec Planet Rugby. Vivas rouge 59', Montoya jaune 67'. 9 Argentins créés.
 Guido Petti avait deux fiches : fusionnées dans « Guido Petti Pagadizábal » (migration 2026_11_23_100000, 9ce6d27),
 redirection 301 de `/joueurs/guido-petti-131` dans `routes/web.php` (f8b7577). Les 11 commits en retard sont poussés.
-Fait le 29/11 (commité, pas encore déployé : à déployer avec la finale) :
+Fait le 29/11 (déployé avec la finale) :
 - relevé equipe-france.fr rafraîchi (cache `years/2026.html` vidé, `xv:fetch-equipe-france --venues`) : +3 matches
   de novembre, numéros de journée 4, 5, 6. Restent « 5 match(es) en base absent(s) du relevé », normaux : Angleterre
-  1907, Allemagne 1932-1934, Armée britannique 1940, absents d'equipe-france.fr. Après la finale, revider le cache
-  2026 et relancer pour l'ajouter ;
+  1907, Allemagne 1932-1934, Armée britannique 1940, absents d'equipe-france.fr. Finale ajoutée le soir même ;
 - affluence de France-Afrique du Sud (80 000, encadré Wikipédia) ajoutée ; toujours pas de cartons dans l'encadré.
 
 **France-Afrique du Sud (13/11/2026, 21-19)** : feuille importée et déployée (88f63b8). Points à revoir :
-- `./deploy.sh` signale « 7 match(es) en base absent(s) du relevé » (phases / journées / stades) : voir lesquels
-  et pourquoi ;
 - minutes des cartons (de Jager 12', Lucu 39', Wiese rouge 44', Montagne 69') et des remplacements sud-africains
   (35', 50', 57', 67') prises chez Sport News Africa, peu fiable (recoupées seulement en gros par RugbyPass) ;
   seul Grandidier-Nkanang 49' vient de RugbyPass. À confirmer quand l'encadré Wikipédia aura les cartons ;
@@ -41,12 +63,16 @@ Numérotation atypique gardée telle que portée (Mauvaka titulaire en 16, Lamot
 sud-africain : titulaires en 16-17-18, Nche/Marx/Louw en 1-2-3). Le terrain place ces titulaires par poste et
 le validateur ne fait plus qu'avertir (745cfc1).
 
-**À reprendre en premier (soutien Ko-fi, 26/10/2026)** : le bouton « Soutenir le projet » du pied de page est
-commité (9690f9b, adresse dans `config/services.kofi.url`) mais pas déployé. Reste à faire :
-1. relier Stripe sur ko-fi.com/xvfrance (cartes, Apple Pay, Google Pay) ;
-2. renommer la page Ko-fi, qui affiche « Support Jérémy Sarda » ;
-3. déployer avec `./deploy.sh`.
-L'affiliation est mise de côté tant que le trafic n'est pas mesuré (aucun outil d'audience sur le site).
+**Soutien Ko-fi (26/10/2026)** : bouton commité (9690f9b), puis masqué le 29/11 (68d147e) tant que la page Ko-fi
+n'est pas prête : l'adresse se lit dans `KOFI_URL` (vide = pas de bouton). Voir « Prochaine séance ».
+L'affiliation est mise de côté tant que le trafic n'est pas mesuré (Search Console seulement, pas d'outil d'audience).
+
+Fait le 29/11/2026 (tout est commité, déployé et poussé) :
+- **Search Console** : sitemap bien envoyé (18/10, 8 342 URL, 0 erreur) ; JSON-LD des matches corrigé (54e45a1) :
+  plus de `superEvent` (la compétition lue comme un événement sans date ni lieu, 2 erreurs bloquantes par feuille),
+  ajout de `eventStatus`, `endDate`, `performer`. Restent des avertissements sans gravité (billetterie, organisateur,
+  image) et une erreur sur les matches sans stade.
+- **Nouvelle page d'accueil** (voir la section dédiée plus bas).
 
 Fait les 17 et 18/10/2026 (tout est commité, déployé et poussé) :
 - **Fiches joueurs d'après equipe-france.fr** : lieux de naissance, décès, tailles, poids
@@ -130,12 +156,16 @@ Reprendre par, dans l'ordre proposé :
 Construite d'après `docs/specs/2026-11-29-page-accueil-design.md` et son plan (`…-plan.md`) : recherche unique
 (`/recherche`), bandeau des stats, match du moment (avant-match / dernier match), records en approche, actus de la
 base et liens presse (`/actus`), 10 derniers résultats, Ce jour-là (affiche + photo), cinq époques.
-À faire pour la mettre en ligne :
-1. fusionner la branche `accueil` dans `main`, puis `php artisan migrate` en local (base `database/database.sqlite`) ;
-2. `./deploy.sh` (il lance les migrations, `xv:import-upcoming-matches` et `xv:generate-news`) ;
-3. **à faire par l'utilisateur** : la tâche cron O2switch `schedule:run` chaque minute (README, « Tâche planifiée »),
-   sans quoi les actus presse ne se mettent pas à jour ;
-4. tenir `prochains_matches.csv` à jour à chaque séance (le skill `/feuille-de-match` le rappelle).
+**En ligne depuis le 29/11/2026** (merge 81b54e7, migrations faites en local et en production). Construite par
+sous-agents en 10 tâches, relue en entier (3 défauts corrigés : c4eb964). `./deploy.sh` lance maintenant
+`xv:import-upcoming-matches`, `xv:generate-news` (20 actus de la base en 2026) et un premier `xv:fetch-press-news`
+(6 flux : L'Équipe, Rugbyrama, franceinfo, RMC Sport, Le Monde, Le Figaro ; la FFR n'a pas de flux RSS).
+Reste la tâche cron (voir « Prochaine séance ») ; tenir `prochains_matches.csv` à jour à chaque séance (le skill
+`/feuille-de-match` le rappelle et rappelle d'importer la feuille dans les 24 h).
+Choix faits pendant la construction : actus de la base seulement depuis 2026, sans page propre (seule `/actus`
+est indexée) ; records qui font une actu = prendre/égaler le record ou entrer dans le top 10 ; bloc Actus de
+l'accueil = 4 actus de la base + 4 de la presse (l'une complète l'autre) ; recherche par débuts de mots
+(« banez » ne trouve pas Ibañez) ; maquette jetable conservée hors dépôt dans le scratchpad de la séance.
 Chantiers suivants décidés : (2) portraits des internationaux depuis Wikimedia Commons (vignettes Panini 1971-1972
 acceptées), (3) pages d'époque avec le récit en défilement (les panneaux mènent pour l'instant à `/matches?de=…&a=…`).
 Mis de côté sans être écartés : défi du jour, carte du monde des adversaires, XV de légende, mur des internationaux.
@@ -144,9 +174,9 @@ Mis de côté sans être écartés : défi du jour, carte du monde des adversair
 
 | Domaine | État |
 |---------|------|
-| Matches | 839 matches officiels (référence : liste Wikipédia, voir `docs/sources.md`) |
-| Feuilles de match | 839 avec la composition française ; 835 avec les deux équipes, capitaines, arbitre ; points pour 832 (7 sans points), minute connue pour 80 % des points français ; remplacements français et remplaçants restés sur le banc (finalesrugby.fr) |
-| Joueurs | ~7 000, dont 1 251 Français ; 1 073 numéros d'international ; 1 214 dates de naissance, 938 lieux de naissance, 460 décès (equipe-france.fr, Wikidata, INSEE) |
+| Matches | 843 matches officiels (référence : liste Wikipédia, voir `docs/sources.md`) |
+| Feuilles de match | 843 avec la composition française ; 842 avec la composition adverse ; points pour 839 (4 sans points), minute connue pour 80 % des points français ; remplacements français et remplaçants restés sur le banc (finalesrugby.fr) |
+| Joueurs | 7 030, dont 1 254 Français ; 1 073 numéros d'international ; 1 214 dates de naissance, 938 lieux de naissance, 460 décès (equipe-france.fr, Wikidata, INSEE) |
 | Clubs | 117 clubs, 1 121 internationaux reliés à au moins un club (1 368 passages) ; 97 sans club |
 | Noms | 96 noms français corrigés d'après Wikipédia (`noms_ecarts.csv`) |
 | Portraits | 119 joueurs d'avant 1930 |
