@@ -19,7 +19,7 @@ class SitemapController extends Controller
     public function index(): Response
     {
         $urls = collect([
-            'home', 'matches.index', 'players.index', 'clubs.index', 'opponents.index',
+            'home', 'news.index', 'matches.index', 'players.index', 'clubs.index', 'opponents.index',
             'competitions.index', 'coaches.index', 'records.index', 'records.players', 'venues.index',
         ])->map(fn (string $name) => route($name));
 

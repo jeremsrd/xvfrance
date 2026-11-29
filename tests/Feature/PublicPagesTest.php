@@ -88,6 +88,7 @@ class PublicPagesTest extends TestCase
             'stade' => [fn (self $t) => route('venues.show', $t->match->venue)],
             'clubs' => [fn (self $t) => route('clubs.index')],
             'club' => [fn (self $t) => route('clubs.show', $t->club)],
+            'actus' => [fn (self $t) => route('news.index')],
         ];
     }
 
@@ -166,7 +167,7 @@ class PublicPagesTest extends TestCase
         $this->match->substitutions()->delete();
         RugbyMatch::query()->delete();
 
-        foreach (['home', 'matches.index', 'players.index', 'opponents.index', 'competitions.index', 'coaches.index', 'records.index', 'venues.index'] as $route) {
+        foreach (['home', 'news.index', 'matches.index', 'players.index', 'opponents.index', 'competitions.index', 'coaches.index', 'records.index', 'venues.index'] as $route) {
             $this->get(route($route))->assertOk();
         }
     }

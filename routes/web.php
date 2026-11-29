@@ -6,6 +6,7 @@ use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\CompetitionEditionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OpponentController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\RecordController;
@@ -36,5 +37,6 @@ Route::get('/records', [RecordController::class, 'index'])->name('records.index'
 Route::get('/records/joueurs', [RecordController::class, 'players'])->name('records.players');
 Route::get('/stades', [VenueController::class, 'index'])->name('venues.index');
 Route::get('/stades/{venue:slug}', [VenueController::class, 'show'])->name('venues.show');
+Route::get('/actus', [NewsController::class, 'index'])->name('news.index');
 Route::get('/recherche', [SearchController::class, 'index'])->name('search');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
