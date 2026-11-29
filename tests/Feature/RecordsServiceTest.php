@@ -198,6 +198,29 @@ class RecordsServiceTest extends TestCase
         $this->assertSame([3, 6, 8], $points->pluck('value')->all());
         $this->assertTrue($points[1]['until']->is($new[1]));
         $this->assertSame([[$wing->id, 8], [$kicker->id, 6]], $service->topPointScorers()->map(fn ($row) => [$row->player->id, $row->total])->all());
+        $this->assertSame([[$wing->id, 8], [$kicker->id, 6]], $service->standings('points')->map(fn ($row) => [$row->player->id, $row->total])->all());
+    }
+
+    public function test_standings_until_date(): void
+    {
+        $old = RugbyMatch::factory()->create(['match_date' => '2020-03-01']);
+        $recent = RugbyMatch::factory()->create(['match_date' => '2024-03-01']);
+        $player = Player::factory()->create();
+        foreach ([$old, $recent] as $match) {
+            MatchEvent::factory()->create(['match_id' => $match->id, 'player_id' => $player->id, 'event_type' => EventType::ESSAI]);
+            MatchLineup::factory()->create(['match_id' => $match->id, 'player_id' => $player->id]);
+        }
+        MatchLineup::factory()->create(['match_id' => $recent->id, 'played' => false, 'jersey_number' => 16]);
+        $service = new RecordsService();
+
+        $this->assertSame(1, $service->standings('essais', \Illuminate\Support\Carbon::parse('2022-01-01'))->sole()->total);
+        $this->assertSame(2, $service->standings('essais')->sole()->total);
+        $this->assertSame(1, $service->standings('essais', \Illuminate\Support\Carbon::parse('2024-03-01'), inclusive: false)->sole()->total);
+        $this->assertSame(2, $service->standings('essais', \Illuminate\Support\Carbon::parse('2024-03-01'))->sole()->total);
+        // Deux essais à 5 points ; le remplaçant resté sur le banc ne compte pas
+        $this->assertSame(10, $service->standings('points')->sole()->total);
+        $this->assertTrue($player->is($service->standings('selections')->sole()->player));
+        $this->assertSame(2, $service->standings('selections')->sole()->total);
     }
 
     public function test_players_records_page_renders_with_tabs(): void
