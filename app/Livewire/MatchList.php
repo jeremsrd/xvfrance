@@ -17,6 +17,10 @@ class MatchList extends Component
     public string $result = '';
     public string $decade = '';
     public string $location = '';
+
+    /** Période : années de début et de fin incluses (URL : ?de=1968&a=1995) */
+    public string $from = '';
+    public string $to = '';
     public string $sortField = 'match_date';
     public string $sortDirection = 'desc';
 
@@ -32,6 +36,8 @@ class MatchList extends Component
         'result' => ['except' => ''],
         'decade' => ['except' => ''],
         'location' => ['except' => ''],
+        'from' => ['as' => 'de', 'except' => ''],
+        'to' => ['as' => 'a', 'except' => ''],
         'order' => ['except' => 'recent'],
     ];
 
@@ -42,7 +48,7 @@ class MatchList extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'competition', 'result', 'decade', 'location', 'order']);
+        $this->reset(['search', 'competition', 'result', 'decade', 'location', 'from', 'to', 'order']);
         $this->resetPage();
     }
 
@@ -72,6 +78,16 @@ class MatchList extends Component
     }
 
     public function updatingLocation()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFrom()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingTo()
     {
         $this->resetPage();
     }
@@ -121,6 +137,14 @@ class MatchList extends Component
                   ->whereYear('match_date', '<', $start + 10);
         }
 
+        if ($this->from !== '') {
+            $query->whereYear('match_date', '>=', (int) $this->from);
+        }
+
+        if ($this->to !== '') {
+            $query->whereYear('match_date', '<=', (int) $this->to);
+        }
+
         if ($this->location) {
             match ($this->location) {
                 'domicile' => $query->where('is_home', true)->where('is_neutral', false),
@@ -150,7 +174,8 @@ class MatchList extends Component
             'totalCount' => $totalCount,
             'summary' => $summary,
             'allCount' => RugbyMatch::count(),
-            'filtered' => $this->search !== '' || $this->competition !== '' || $this->result !== '' || $this->decade !== '' || $this->location !== '',
+            'filtered' => $this->search !== '' || $this->competition !== '' || $this->result !== '' || $this->decade !== '' || $this->location !== ''
+                || $this->from !== '' || $this->to !== '',
         ])->layout('layouts.app', [
             'title' => 'Tous les matches du XV de France',
         ]);

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\EventType;
 use App\Enums\TeamSide;
+use App\Livewire\MatchList;
 use App\Livewire\PlayerList;
 use App\Models\Club;
 use App\Models\Coach;
@@ -218,5 +219,36 @@ class PublicPagesTest extends TestCase
         $this->get(route('matches.show', $this->match))
             ->assertSee('src="/images/joueurs/fra-test.webp"', false)
             ->assertSee('tabular-nums ring-1 h-7 w-7 text-sm', false);
+    }
+
+    public function test_match_list_filters_by_period(): void
+    {
+        $match1960 = RugbyMatch::factory()->create(['match_date' => '1960-03-12']);
+        $match1970 = RugbyMatch::factory()->create(['match_date' => '1970-02-07']);
+        $match2000 = RugbyMatch::factory()->create(['match_date' => '2000-11-25']);
+
+        $ids = fn ($matches) => $matches->pluck('id')->all();
+
+        Livewire::withQueryParams(['de' => '1968', 'a' => '1995'])
+            ->test(MatchList::class)
+            ->assertViewHas('matches', fn ($matches) => $ids($matches) === [$match1970->id])
+            ->assertViewHas('filtered', true);
+
+        Livewire::withQueryParams(['de' => '1968'])
+            ->test(MatchList::class)
+            ->assertViewHas('matches', function ($matches) use ($ids, $match1960, $match1970, $match2000) {
+                $found = $ids($matches);
+
+                return in_array($match1970->id, $found)
+                    && in_array($match2000->id, $found)
+                    && ! in_array($match1960->id, $found);
+            });
+
+        Livewire::withQueryParams(['de' => '1968', 'a' => '1995'])
+            ->test(MatchList::class)
+            ->call('resetFilters')
+            ->assertSet('from', '')
+            ->assertSet('to', '')
+            ->assertViewHas('filtered', false);
     }
 }
