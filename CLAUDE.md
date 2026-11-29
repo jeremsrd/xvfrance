@@ -179,6 +179,16 @@ matches ──┬── match_lineups (match_id)
   is_tactical (BOOLEAN DEFAULT TRUE),
   team_side (ENUM: FRANCE, ADVERSAIRE)
 
+#### upcoming_matches / news_items (page d'accueil)
+- upcoming_matches : match_date, kickoff_time (heure de Paris), opponent_id, competition, venue, stage ; reconstruite
+  depuis `database/data/sources/prochains_matches.csv` (`xv:import-upcoming-matches`, au déploiement). Un match à
+  venir disparaît de l'accueil dès que sa feuille est importée (même adversaire, ± 1 jour).
+- news_items : kind (`NewsKind` : resultat, premiere_selection, record, presse), title, detail, url, source,
+  published_at, match_id, player_id. Actus de la base recréées par `xv:generate-news` (matches depuis 2026, au
+  déploiement) ; actus presse par `xv:fetch-press-news` (flux RSS de `config/news.php`, toutes les 3 h via
+  `schedule:run`, tâche cron O2switch). Titre + source + date + lien seulement, jamais de texte réécrit.
+- players.search_key : nom sans accents pour la recherche unique (`SearchService`), tenu à jour à l'enregistrement.
+
 ---
 
 ## Enums PHP (app/Enums/)
@@ -331,6 +341,8 @@ GET /stades                             -- Carte interactive (Leaflet.js) + bila
 GET /clubs                              -- Clubs des internationaux
 GET /clubs/{club:slug}                  -- Internationaux d'un club
 GET /records                            -- Records et statistiques (RecordsService)
+GET /actus                              -- Actus de la base et liens presse (?sorte=base|presse)
+GET /recherche?q=                       -- Recherche unique (joueurs, matches, adversaires, stades, clubs), noindex
 ```
 
 ---

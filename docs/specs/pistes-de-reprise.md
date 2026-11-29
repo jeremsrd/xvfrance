@@ -118,6 +118,21 @@ Reprendre par, dans l'ordre proposé :
    à envoyer. Plus tard : image de partage par match (score), suivi des pages « explorées, non indexées »
    (fiches de joueurs adverses à un seul match).
 
+## Nouvelle page d'accueil (branche `accueil`, 29/11/2026)
+
+Construite d'après `docs/specs/2026-11-29-page-accueil-design.md` et son plan (`…-plan.md`) : recherche unique
+(`/recherche`), bandeau des stats, match du moment (avant-match / dernier match), records en approche, actus de la
+base et liens presse (`/actus`), 10 derniers résultats, Ce jour-là (affiche + photo), cinq époques.
+À faire pour la mettre en ligne :
+1. fusionner la branche `accueil` dans `main`, puis `php artisan migrate` en local (base `database/database.sqlite`) ;
+2. `./deploy.sh` (il lance les migrations, `xv:import-upcoming-matches` et `xv:generate-news`) ;
+3. **à faire par l'utilisateur** : la tâche cron O2switch `schedule:run` chaque minute (README, « Tâche planifiée »),
+   sans quoi les actus presse ne se mettent pas à jour ;
+4. tenir `prochains_matches.csv` à jour à chaque séance (le skill `/feuille-de-match` le rappelle).
+Chantiers suivants décidés : (2) portraits des internationaux depuis Wikimedia Commons (vignettes Panini 1971-1972
+acceptées), (3) pages d'époque avec le récit en défilement (les panneaux mènent pour l'instant à `/matches?de=…&a=…`).
+Mis de côté sans être écartés : défi du jour, carte du monde des adversaires, XV de légende, mur des internationaux.
+
 ## Où on en est
 
 | Domaine | État |

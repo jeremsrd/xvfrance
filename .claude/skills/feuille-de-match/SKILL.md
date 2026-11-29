@@ -111,5 +111,8 @@ curl -sk https://xvfrance.test/matches/<slug> | grep -c "<nom d'un marqueur>"
 ## 7. Compte rendu, puis commit et déploiement sur accord
 
 Résumer : match ou stade créés, sources utilisées, ce qui manque (minutes, affluence…), joueurs créés, avertissements.
+Mettre aussi à jour `database/data/sources/prochains_matches.csv` (date, heure de Paris, code adversaire,
+compétition, stade, stage) : y ajouter les prochains matches connus. Le match importé n'a pas besoin d'en être
+retiré (il disparaît seul de l'accueil), mais on peut le supprimer pour garder le fichier court.
 Proposer ensuite de commiter le JSON (`data: feuille de match <date> <adversaire>`) et de lancer
 `./deploy.sh` ; **attendre l'accord** de l'utilisateur avant de le faire.
