@@ -5,6 +5,7 @@ namespace App\Console\Commands\Import;
 use App\Models\Country;
 use App\Models\UpcomingMatch;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -34,7 +35,23 @@ class ImportUpcomingMatches extends Command
         $matches = [];
         $problems = [];
         while (($line = fgetcsv($handle, escape: '')) !== false) {
+            if ($line === [null]) {
+                continue; // ligne vide
+            }
+            if (count($line) !== count($header)) {
+                $problems[] = [$line[0] ?? '', '', count($line) . ' colonne(s) au lieu de ' . count($header)];
+                continue;
+            }
             $row = array_combine($header, $line);
+            $date = rescue(fn () => Carbon::createFromFormat('!Y-m-d', $row['date']), null, false);
+            if (!$date || $date->format('Y-m-d') !== $row['date']) {
+                $problems[] = [$row['date'], $row['adversaire'], 'date invalide (attendu AAAA-MM-JJ)'];
+                continue;
+            }
+            if ($row['heure'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $row['heure'])) {
+                $problems[] = [$row['date'], $row['adversaire'], 'heure invalide (attendu HH:MM)'];
+                continue;
+            }
             if (!isset($countries[$row['adversaire']])) {
                 $problems[] = [$row['date'], $row['adversaire'], 'pays absent de la base'];
                 continue;

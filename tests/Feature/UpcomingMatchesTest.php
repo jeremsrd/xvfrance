@@ -86,4 +86,19 @@ class UpcomingMatchesTest extends TestCase
         $this->assertSame('16:40', $match->kickoff()->utc()->format('H:i'));
         $this->assertNull((new UpcomingMatch(['match_date' => '2026-11-29']))->kickoff());
     }
+
+    public function test_blank_short_and_invalid_lines_are_skipped(): void
+    {
+        Country::factory()->create(['code' => 'RSA']);
+        $csv = $this->csv("2026-11-29,17:40,RSA,Championnat des Nations,,finale\n"
+            . "\n"
+            . "2027-02-06,ENG\n"
+            . "06/02/2027,,RSA,,,\n"
+            . "2027-02-13,25:00,RSA,,,\n");
+
+        $this->artisan('xv:import-upcoming-matches', ['file' => $csv])->assertSuccessful();
+        @unlink($csv);
+
+        $this->assertSame(1, UpcomingMatch::count());
+    }
 }

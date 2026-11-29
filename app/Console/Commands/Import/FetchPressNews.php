@@ -45,14 +45,27 @@ class FetchPressNews extends Command
                 if (!$this->matches($text, $keywords) || $this->matches($text, $excluded)) {
                     continue;
                 }
-                if ($item['published_at']->lt($since)) {
+                if ($item['published_at']?->lt($since)) {
                     continue;
                 }
 
-                NewsItem::updateOrCreate(
-                    ['kind' => NewsKind::PRESS, 'url' => $item['url']],
-                    ['title' => $item['title'], 'source' => $feed['source'], 'published_at' => $item['published_at']],
-                );
+                // Sans date dans le flux, l'article garde la date de son premier relevé (sinon il resterait en tête)
+                $existing = NewsItem::where('kind', NewsKind::PRESS)->where('url', $item['url'])->first();
+                if ($existing) {
+                    $existing->update(array_filter([
+                        'title' => $item['title'],
+                        'source' => $feed['source'],
+                        'published_at' => $item['published_at'],
+                    ]));
+                } else {
+                    NewsItem::create([
+                        'kind' => NewsKind::PRESS,
+                        'url' => $item['url'],
+                        'title' => $item['title'],
+                        'source' => $feed['source'],
+                        'published_at' => $item['published_at'] ?? now(),
+                    ]);
+                }
                 $saved++;
             }
         }
@@ -117,9 +130,9 @@ class FetchPressNews extends Command
         }
 
         try {
-            $publishedAt = $date !== '' ? Carbon::parse($date)->utc() : now();
+            $publishedAt = $date !== '' ? Carbon::parse($date)->utc() : null;
         } catch (Throwable) {
-            $publishedAt = now();
+            $publishedAt = null;
         }
 
         return [

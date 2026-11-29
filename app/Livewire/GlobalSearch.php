@@ -17,6 +17,8 @@ class GlobalSearch extends Component
 
     public function render(SearchService $search)
     {
+        // Même limite que la page /recherche : une requête Livewire forgée ne doit pas produire une requête SQL géante
+        $this->query = mb_substr($this->query, 0, 100);
         $groups = $search->present($search->search($this->query), $this->query);
 
         return view('livewire.global-search', [

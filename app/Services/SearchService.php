@@ -34,7 +34,7 @@ class SearchService
         }
 
         // Seulement lettres et chiffres : rien qui puisse servir de joker dans un LIKE
-        $words = array_values(array_filter(explode(' ', preg_replace('/[^a-z0-9 ]/', '', $normalized)), fn ($w) => $w !== ''));
+        $words = array_slice(array_values(array_filter(explode(' ', preg_replace('/[^a-z0-9 ]/', '', $normalized)), fn ($w) => $w !== '')), 0, 8);
         $year = collect($words)->first(fn ($w) => preg_match('/^(18|19|20)\d{2}$/', $w));
         $nameWords = array_values(array_filter($words, fn ($w) => $w !== $year));
         $countryWords = array_values(array_filter($nameWords, fn ($w) => !in_array($w, self::MATCH_NOISE, true)));

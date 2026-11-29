@@ -175,4 +175,19 @@ class FetchPressNewsTest extends TestCase
         $this->assertTrue(NewsItem::where('kind', NewsKind::RESULT)->exists());
         $this->assertSame(2, NewsItem::where('kind', NewsKind::PRESS)->count());
     }
+
+    public function test_item_without_date_keeps_its_first_fetch_date(): void
+    {
+        $rss = '<?xml version="1.0"?><rss version="2.0"><channel><title>Média RSS</title>'
+            . '<item><title>Le XV de France à l\'entraînement</title><link>https://rss.example.test/sans-date</link></item>'
+            . '</channel></rss>';
+        Http::fake([self::RSS_URL => Http::response($rss), self::ATOM_URL => Http::response('', 500)]);
+
+        $this->artisan('xv:fetch-press-news')->assertSuccessful();
+        Carbon::setTestNow('2026-11-30 09:00:00');
+        $this->artisan('xv:fetch-press-news')->assertSuccessful();
+
+        $item = NewsItem::where('url', 'https://rss.example.test/sans-date')->sole();
+        $this->assertSame('2026-11-29 18:00:00', $item->published_at->format('Y-m-d H:i:s'));
+    }
 }
