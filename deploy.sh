@@ -176,6 +176,7 @@ $DEPLOY_PHP artisan xv:apply-name-corrections --no-interaction
 $DEPLOY_PHP artisan xv:apply-opponent-name-corrections --no-interaction
 # Feuilles de match versionnées : seuls les JSON nouveaux ou modifiés depuis le dernier import sont (ré)importés
 $DEPLOY_PHP artisan xv:import-match-data database/data/matches --changed --no-interaction
+$DEPLOY_PHP artisan xv:import-upcoming-matches --no-interaction
 $DEPLOY_PHP artisan xv:compute-primary-positions --no-interaction
 $DEPLOY_PHP artisan xv:import-internationaux --no-interaction
 # Dates vérifiées (dates_corrections.csv) avant equipe-france.fr, qui écarte les fiches dont la naissance diffère trop
