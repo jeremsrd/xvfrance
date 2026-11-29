@@ -195,4 +195,19 @@ class HomePageTest extends TestCase
     {
         $this->get(route('sitemap'))->assertOk()->assertSee('<loc>' . route('news.index') . '</loc>', false);
     }
+
+    public function test_home_news_block_mixes_database_and_press_items(): void
+    {
+        NewsItem::create(['kind' => NewsKind::RESULT, 'title' => 'Résultat ancien', 'url' => '/matches/ancien', 'published_at' => '2026-11-01']);
+        for ($i = 1; $i <= 8; $i++) {
+            NewsItem::create(['kind' => NewsKind::PRESS, 'title' => "Presse {$i}", 'url' => "https://example.com/p{$i}", 'source' => 'Le Monde', 'published_at' => '2026-11-2' . $i]);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Résultat ancien')
+            ->assertSee('Presse 8')
+            ->assertDontSee('Presse 1')
+            ->assertViewHas('news', fn ($news) => $news->count() === 8);
+    }
 }

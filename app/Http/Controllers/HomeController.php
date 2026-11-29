@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EventType;
 use App\Enums\TeamSide;
 use App\Models\MatchEvent;
+use App\Enums\NewsKind;
 use App\Models\NewsItem;
 use App\Models\Player;
 use App\Models\RugbyMatch;
@@ -49,11 +50,28 @@ class HomeController extends Controller
             'stats' => $stats,
             'moment' => $moment->get(),
             'approaching' => $approaching->get(4),
-            'news' => NewsItem::latestFirst()->take(8)->get(),
+            'news' => $this->homeNews(),
             'recent' => RugbyMatch::with(['opponent', 'edition.competition'])->orderByDesc('match_date')->take(10)->get(),
             // Le jour de Paris, en date simple : OnThisDay compare des dates dans le fuseau de l'application
             'onThisDay' => $onThisDay->for(Carbon::parse($today->toDateString())),
             'eras' => $eras,
         ]);
+    }
+
+    /**
+     * 8 actus : la moitié de la base, la moitié de la presse (sinon la presse, plus fréquente, chasse les actus de la
+     * base) ; quand une sorte en a moins de 4, l'autre complète. Triées de la plus récente à la plus ancienne.
+     */
+    private function homeNews(int $total = 8): \Illuminate\Support\Collection
+    {
+        $database = NewsItem::latestFirst()->whereIn('kind', NewsKind::fromDatabase())->take($total)->get();
+        $press = NewsItem::latestFirst()->where('kind', NewsKind::PRESS)->take($total)->get();
+        $half = intdiv($total, 2);
+        $fromDatabase = max($half, $total - $press->count());
+
+        return $database->take($fromDatabase)
+            ->merge($press->take($total - min($fromDatabase, $database->count())))
+            ->sortByDesc(fn (NewsItem $item) => $item->published_at->timestamp)
+            ->values();
     }
 }
