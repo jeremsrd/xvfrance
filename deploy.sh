@@ -188,6 +188,8 @@ $DEPLOY_PHP artisan xv:import-match-photos --no-interaction
 $DEPLOY_PHP artisan xv:import-coaches --no-interaction
 $DEPLOY_PHP artisan xv:remove-excluded-matches --no-interaction
 $DEPLOY_PHP artisan xv:apply-equipe-france --no-interaction
+# Actus de la base (résultats, premières sélections, records) : une fois noms, numéros et feuilles définitifs
+$DEPLOY_PHP artisan xv:generate-news --no-interaction
 $DEPLOY_PHP artisan xv:import-venue-coordinates --no-interaction
 $DEPLOY_PHP artisan xv:import-venue-photos --no-interaction
 $DEPLOY_PHP artisan optimize
