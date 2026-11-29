@@ -285,10 +285,7 @@ class RecordsService
      */
     public function playerRecordReigns(Player $player): array
     {
-        $fingerprint = collect([RugbyMatch::query(), MatchLineup::query(), MatchEvent::query()])
-            ->map(fn (Builder $query) => $query->count() . '@' . $query->max('updated_at'))->join('|');
-
-        $byPlayer = Cache::remember('record-reigns:' . md5($fingerprint), now()->addWeek(), fn () => collect([
+        $byPlayer = Cache::remember('record-reigns:' . md5($this->dataFingerprint()), now()->addWeek(), fn () => collect([
             'selections' => $this->capsRecordHistory(),
             'essais' => $this->triesRecordHistory(),
             'points' => $this->pointsRecordHistory(),
@@ -307,20 +304,73 @@ class RecordsService
             ->all();
     }
 
+    /**
+     * Empreinte des matches, compositions et événements : change dès qu'une feuille de match est importée ou corrigée,
+     * pour les calculs mis en cache.
+     */
+    public function dataFingerprint(): string
+    {
+        return collect([RugbyMatch::query(), MatchLineup::query(), MatchEvent::query()])
+            ->map(fn (Builder $query) => $query->count() . '@' . $query->max('updated_at'))->join('|');
+    }
+
+    /**
+     * Classement complet des joueurs français, éventuellement arrêté à une date : sélections jouées (remplaçants
+     * restés sur le banc exclus), essais, ou points au barème de chaque époque. Trié par total décroissant puis
+     * player_id.
+     *
+     * @param  'selections'|'essais'|'points'  $board
+     * @param  bool  $inclusive  compter les matches joués le jour même de $until (sinon strictement avant)
+     * @return Collection<int, object{player: Player, total: int}>
+     */
+    public function standings(string $board, ?Carbon $until = null, bool $inclusive = true): Collection
+    {
+        $untilDate = fn (Builder $query) => $until === null
+            ? $query
+            : $query->whereDate('matches.match_date', $inclusive ? '<=' : '<', $until->toDateString());
+        $count = fn (Builder $query, string $table) => $untilDate($query->join('matches', 'matches.id', '=', "{$table}.match_id"))
+            ->groupBy("{$table}.player_id")
+            ->selectRaw("{$table}.player_id AS player_id, COUNT(*) AS total")
+            ->pluck('total', 'player_id');
+
+        $totals = match ($board) {
+            'selections' => $count(MatchLineup::query()->played()->where('match_lineups.team_side', TeamSide::FRANCE), 'match_lineups'),
+            'essais' => $count(
+                MatchEvent::where('match_events.team_side', TeamSide::FRANCE)
+                    ->where('match_events.event_type', EventType::ESSAI)
+                    ->whereNotNull('match_events.player_id'),
+                'match_events',
+            ),
+            'points' => $this->scoringByMatch($untilDate)->flatten(1)
+                ->groupBy('player_id')
+                ->map(fn (Collection $events) => $events->sum(fn ($e) => $e->event_type->points(Carbon::parse($e->match_date)))),
+            default => throw new \InvalidArgumentException("Classement inconnu : {$board}"),
+        };
+        $players = Player::whereIn('id', $totals->keys())->get()->keyBy('id');
+
+        return $totals
+            ->map(fn ($total, $id) => (object) ['player' => $players[$id], 'total' => (int) $total])
+            ->sortBy([fn ($a, $b) => $b->total <=> $a->total, fn ($a, $b) => $a->player->id <=> $b->player->id])
+            ->values();
+    }
+
     // --- Interne ---
 
     /**
      * Événements qui rapportent des points à un joueur français, par match dans l'ordre chronologique.
      *
+     * @param  (callable(Builder): Builder)|null  $restrict  filtre sur la requête (matches joints)
+     *
      * @return Collection<int, Collection<int, MatchEvent>>
      */
-    private function scoringByMatch(): Collection
+    private function scoringByMatch(?callable $restrict = null): Collection
     {
         return MatchEvent::query()
             ->where('team_side', TeamSide::FRANCE)
             ->whereNotNull('player_id')
             ->whereIn('event_type', [EventType::ESSAI, EventType::TRANSFORMATION, EventType::PENALITE, EventType::DROP])
             ->join('matches', 'matches.id', '=', 'match_events.match_id')
+            ->when($restrict, fn (Builder $query) => $restrict($query))
             ->orderBy('matches.match_date')->orderBy('matches.id')
             ->get(['match_events.match_id', 'match_events.player_id', 'match_events.event_type', 'matches.match_date'])
             ->groupBy('match_id');

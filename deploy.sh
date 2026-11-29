@@ -176,6 +176,7 @@ $DEPLOY_PHP artisan xv:apply-name-corrections --no-interaction
 $DEPLOY_PHP artisan xv:apply-opponent-name-corrections --no-interaction
 # Feuilles de match versionnées : seuls les JSON nouveaux ou modifiés depuis le dernier import sont (ré)importés
 $DEPLOY_PHP artisan xv:import-match-data database/data/matches --changed --no-interaction
+$DEPLOY_PHP artisan xv:import-upcoming-matches --no-interaction
 $DEPLOY_PHP artisan xv:compute-primary-positions --no-interaction
 $DEPLOY_PHP artisan xv:import-internationaux --no-interaction
 # Dates vérifiées (dates_corrections.csv) avant equipe-france.fr, qui écarte les fiches dont la naissance diffère trop
@@ -187,6 +188,10 @@ $DEPLOY_PHP artisan xv:import-match-photos --no-interaction
 $DEPLOY_PHP artisan xv:import-coaches --no-interaction
 $DEPLOY_PHP artisan xv:remove-excluded-matches --no-interaction
 $DEPLOY_PHP artisan xv:apply-equipe-france --no-interaction
+# Actus de la base (résultats, premières sélections, records) : une fois noms, numéros et feuilles définitifs
+$DEPLOY_PHP artisan xv:generate-news --no-interaction
+# Premier relevé de la presse (ensuite toutes les 3 h par la tâche cron) ; un flux en panne ne bloque pas le déploiement
+$DEPLOY_PHP artisan xv:fetch-press-news --no-interaction || true
 $DEPLOY_PHP artisan xv:import-venue-coordinates --no-interaction
 $DEPLOY_PHP artisan xv:import-venue-photos --no-interaction
 $DEPLOY_PHP artisan optimize
