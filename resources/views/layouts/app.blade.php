@@ -34,7 +34,7 @@
     @vite('resources/css/app.css')
     @stack('head')
     @production
-        {{-- Mesure d'audience sans cookie : Umami sur le serveur de Millorem (OVHcloud, France). Voir /mentions-legales. --}}
+        {{-- Mesure d'audience sans cookie : Umami sur le serveur de Millorem (OVHcloud, Pologne). Voir /mentions-legales. --}}
         <script defer src="https://stats.millorem.com/script.js" data-website-id="d3e7445f-3927-4c92-961e-db85987547d1"></script>
     @endproduction
     @livewireStyles

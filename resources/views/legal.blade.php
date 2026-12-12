@@ -27,7 +27,7 @@
 
             <div>
                 <h2 class="font-display text-2xl font-bold uppercase text-encre">Cookies et mesure d'audience</h2>
-                <p class="mt-3">Ce site ne dépose aucun cookie. Il mesure ses visites de façon anonyme avec Umami, installé sur un serveur de Millorem hébergé en France (OVHcloud) : aucune donnée n'est transmise à un tiers, et les données sont effacées au bout de 25 mois.</p>
+                <p class="mt-3">Ce site ne dépose aucun cookie. Il mesure ses visites de façon anonyme avec Umami, installé sur un serveur de Millorem hébergé par OVHcloud dans l’Union européenne (Pologne) : aucune donnée n'est transmise à un tiers, et les données sont effacées au bout de 25 mois.</p>
                 <p class="mt-2">Les résumés vidéo des matches viennent de services extérieurs (YouTube, TF1+…). Leur lecteur, et les cookies qu'il dépose, ne se chargent que si vous cliquez pour lancer la vidéo.</p>
             </div>
 
