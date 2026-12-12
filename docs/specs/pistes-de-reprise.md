@@ -1,13 +1,13 @@
 # État du site et pistes de reprise
 
-État au 30/11/2026.
+État au 12/12/2026.
 
 ## Prochaine séance
 
 **À faire par l'utilisateur** :
-1. **Tâche cron O2switch** (cPanel → Tâches cron) : chaque minute, `cd ~/xvfrance && php artisan schedule:run >> /dev/null 2>&1`
-   (chemin et binaire PHP à adapter, README « Tâche planifiée »). Sans elle, les actus presse ne se mettent à jour
-   qu'à chaque `./deploy.sh`.
+1. ~~Tâche cron O2switch~~ : **créée le 12/12/2026** (API cPanel, `cd /home/saje9179/xvfrance && /usr/local/bin/php
+   artisan schedule:run >> /dev/null 2>&1`, chaque minute). Les actus presse étaient figées au 29/11 sans elle.
+   Vérifier que `/actus?sorte=presse` affiche des dates postérieures au 12/12.
 2. **Ko-fi** : relier Stripe sur ko-fi.com/xvfrance et renommer la page (« Support Jérémy Sarda ») ; le bouton est
    masqué depuis le 29/11 (68d147e) : le remettre avec `KOFI_URL=https://ko-fi.com/xvfrance` dans le `.env` du serveur.
 
