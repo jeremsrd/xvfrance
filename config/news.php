@@ -16,6 +16,7 @@ return [
         // RMC Sport glisse dans son flux des fiches thématiques (« Fabien Galthié », « All Blacks ») : liens en _DN-….html
         ['source' => 'RMC Sport', 'url' => 'https://rmcsport.bfmtv.com/rss/rugby/', 'skip_links' => '/_DN-\d+\.html$/'],
         ['source' => 'Le Monde', 'url' => 'https://www.lemonde.fr/rugby/rss_full.xml'],
+        // 403 depuis O2switch depuis décembre 2026 (IP du serveur bloquée, passe en local) : gardé au cas où ça se lève
         ['source' => 'Le Figaro', 'url' => 'https://www.lefigaro.fr/rss/figaro_rugby.xml'],
     ],
 

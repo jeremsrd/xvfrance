@@ -7,7 +7,9 @@
 **À faire par l'utilisateur** :
 1. ~~Tâche cron O2switch~~ : **créée le 12/12/2026** (API cPanel, `cd /home/saje9179/xvfrance && /usr/local/bin/php
    artisan schedule:run >> /dev/null 2>&1`, chaque minute). Les actus presse étaient figées au 29/11 sans elle.
-   Vérifier que `/actus?sorte=presse` affiche des dates postérieures au 12/12.
+   Récupération lancée à la main le 12/12 : 45 articles, `/actus` à jour (articles du 1er au 11/12).
+   **Le Figaro** renvoie 403 depuis O2switch (IP du serveur bloquée : même flux et même en-tête passent en local).
+   Choix de l'utilisateur : on le laisse dans `config/news.php` (ignoré proprement), pas de contournement.
 2. **Ko-fi** : relier Stripe sur ko-fi.com/xvfrance et renommer la page (« Support Jérémy Sarda ») ; le bouton est
    masqué depuis le 29/11 (68d147e) : le remettre avec `KOFI_URL=https://ko-fi.com/xvfrance` dans le `.env` du serveur.
 
