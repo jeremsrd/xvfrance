@@ -42,7 +42,7 @@
                     Calculés sur les {{ $detailedMatchCount }} matches dont la feuille de match est saisie, sur {{ $matchCount }}.
                 @endif
             </p>
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="mt-8 grid gap-6 md:grid-cols-2">
                 @include('records.partials.player-ranking', ['title' => 'Sélections', 'rows' => $mostAppearances, 'unit' => ['sélection', 'sélections']])
                 @include('records.partials.player-ranking', ['title' => 'Essais', 'rows' => $topTryScorers, 'unit' => ['essai', 'essais']])
                 @include('records.partials.player-ranking', ['title' => 'Points', 'rows' => $topPointScorers, 'unit' => ['point', 'points']])
