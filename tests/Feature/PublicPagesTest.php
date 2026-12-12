@@ -89,6 +89,7 @@ class PublicPagesTest extends TestCase
             'clubs' => [fn (self $t) => route('clubs.index')],
             'club' => [fn (self $t) => route('clubs.show', $t->club)],
             'actus' => [fn (self $t) => route('news.index')],
+            'mentions légales' => [fn (self $t) => route('legal')],
         ];
     }
 

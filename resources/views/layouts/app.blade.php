@@ -33,6 +33,10 @@
     <link rel="preload" href="/fonts/barlow-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     @vite('resources/css/app.css')
     @stack('head')
+    @production
+        {{-- Mesure d'audience sans cookie : Umami sur le serveur de Millorem (OVHcloud, France). Voir /mentions-legales. --}}
+        <script defer src="https://stats.millorem.com/script.js" data-website-id="d3e7445f-3927-4c92-961e-db85987547d1"></script>
+    @endproduction
     @livewireStyles
 </head>
 @php
@@ -146,7 +150,7 @@
                 </div>
             </div>
             <div class="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-blue-300/70 sm:flex-row sm:items-center sm:justify-between">
-                <p>xvfrance.fr — L'histoire du XV de France depuis 1906</p>
+                <p>xvfrance.fr — L'histoire du XV de France depuis 1906 · <a href="{{ route('legal') }}" class="underline-offset-2 hover:text-white hover:underline">Mentions légales</a></p>
                 <div class="flex h-1 w-16 overflow-hidden rounded-full" aria-hidden="true">
                     <span class="flex-1 bg-bleu-france"></span><span class="flex-1 bg-white"></span><span class="flex-1 bg-rouge-france"></span>
                 </div>

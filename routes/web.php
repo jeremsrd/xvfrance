@@ -39,4 +39,5 @@ Route::get('/stades', [VenueController::class, 'index'])->name('venues.index');
 Route::get('/stades/{venue:slug}', [VenueController::class, 'show'])->name('venues.show');
 Route::get('/actus', [NewsController::class, 'index'])->name('news.index');
 Route::get('/recherche', [SearchController::class, 'index'])->name('search');
+Route::view('/mentions-legales', 'legal')->name('legal');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
